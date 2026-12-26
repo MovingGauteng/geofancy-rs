@@ -35,7 +35,7 @@ pub async fn set_point(
     if expiry > 0 {
         cmd.arg("EX").arg(expiry);
     }
-    cmd.query_async(&mut connection).await?;
+    cmd.query_async::<_, ()>(&mut connection).await?;
 
     let success = CommandResult {
         status: 0,
@@ -119,7 +119,7 @@ pub async fn set_webhook(geofence: GeoFence) -> Result<CommandResult, RedisError
         .arg(coordinate.lng)
         .arg(geofence.distance);
 
-    q.query_async(&mut connection).await?;
+    q.query_async::<_, ()>(&mut connection).await?;
 
     let success = CommandResult {
         status: 0,
@@ -134,7 +134,7 @@ pub async fn delete_webhook(search_string: SearchString) -> Result<CommandResult
 
     redis::cmd("PDELHOOK")
         .arg(search_string.value)
-        .query_async(&mut connection)
+        .query_async::<_, ()>(&mut connection)
         .await?;
 
     let success = CommandResult {
@@ -152,7 +152,7 @@ pub async fn delete_document(collection: &str, id: &str) -> Result<CommandResult
     redis::cmd("DEL")
         .arg(collection)
         .arg(id)
-        .query_async(&mut connection)
+        .query_async::<_, ()>(&mut connection)
         .await?;
 
     let success = CommandResult {
@@ -169,7 +169,7 @@ pub async fn delete_collection(collection: &str) -> Result<CommandResult, RedisE
 
     redis::cmd("DROP")
         .arg(collection)
-        .query_async(&mut connection)
+        .query_async::<_, ()>(&mut connection)
         .await?;
 
     let success = CommandResult {

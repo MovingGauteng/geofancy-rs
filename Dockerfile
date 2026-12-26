@@ -1,4 +1,4 @@
-FROM rust:latest as builder
+FROM rust:1.95 as builder
 
 ARG BUILD_OPTS=""
 
