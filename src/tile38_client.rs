@@ -18,20 +18,24 @@ pub async fn set_point(
     collection: &str,
     id: &str,
     point: Point,
+    expiry: u64,
 ) -> Result<CommandResult, RedisError> {
     let mut connection = connect().await?;
     tracing::info!("Setting point {:?}", point);
 
     let coordinates = point.coord.unwrap();
 
-    redis::cmd("SET")
-        .arg(collection)
+    let mut cmd = redis::cmd("SET");
+    cmd.arg(collection)
         .arg(id)
         .arg("POINT")
         .arg(coordinates.lat)
-        .arg(coordinates.lng)
-        .query_async(&mut connection)
-        .await?;
+        .arg(coordinates.lng);
+    // Document.expiry maps to Tile38's EX (seconds); 0 keeps no expiry.
+    if expiry > 0 {
+        cmd.arg("EX").arg(expiry);
+    }
+    cmd.query_async(&mut connection).await?;
 
     let success = CommandResult {
         status: 0,
@@ -189,7 +193,7 @@ mod tests {
                 lng: -26.215,
             }),
         };
-        let result = set_point("test-collection", "test-id", point).await;
+        let result = set_point("test-collection", "test-id", point, 0).await;
         match result {
             Ok(result) => {
                 assert!(result.status == 0);

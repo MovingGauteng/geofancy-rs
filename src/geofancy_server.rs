@@ -37,6 +37,7 @@ impl geofancy_service_server::GeofancyService for GeofancyImpl {
         let doc = request.into_inner();
         let id = &doc.id;
         let collection = &doc.collection;
+        let expiry = doc.expiry;
 
         match doc.geo.unwrap() {
             document::Geo::Bounds(_bounds) => {
@@ -48,7 +49,7 @@ impl geofancy_service_server::GeofancyService for GeofancyImpl {
             document::Geo::Line(_line) => {
                 unimplemented!()
             }
-            document::Geo::Point(point) => set_point(collection, id, point)
+            document::Geo::Point(point) => set_point(collection, id, point, expiry)
                 .await
                 .map(Response::new)
                 .map_err(|e| Status::internal(e.to_string())),
