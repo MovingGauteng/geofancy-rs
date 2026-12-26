@@ -20,6 +20,7 @@ pub async fn set_point(
     point: Point,
 ) -> Result<CommandResult, RedisError> {
     let mut connection = connect().await?;
+    tracing::info!("Setting point {:?}", point);
 
     let coordinates = point.coord.unwrap();
 
@@ -42,6 +43,7 @@ pub async fn set_point(
 
 pub async fn set_webhook(geofence: GeoFence) -> Result<CommandResult, RedisError> {
     let mut connection = connect().await?;
+    tracing::info!("Setting webhook {:?}", geofence);
 
     let mut q = redis::cmd("SETHOOK");
     q.arg(geofence.id.as_str()).arg(geofence.endpoint.as_str());
@@ -141,6 +143,7 @@ pub async fn delete_webhook(search_string: SearchString) -> Result<CommandResult
 
 pub async fn delete_document(collection: &str, id: &str) -> Result<CommandResult, RedisError> {
     let mut connection = connect().await?;
+    tracing::info!("Deleting document {:?} {:?}", collection, id);
 
     redis::cmd("DEL")
         .arg(collection)
@@ -158,6 +161,7 @@ pub async fn delete_document(collection: &str, id: &str) -> Result<CommandResult
 
 pub async fn delete_collection(collection: &str) -> Result<CommandResult, RedisError> {
     let mut connection = connect().await?;
+    tracing::info!("Deleting collection {:?}", collection);
 
     redis::cmd("DROP")
         .arg(collection)
@@ -178,7 +182,7 @@ mod tests {
 
     #[tokio::test]
     async fn set_point_test() {
-        env::set_var("TILE38_CONNECTION", "redis://tile38-tile38:9851/0");
+        env::set_var("TILE38_CONNECTION", "redis://localhost:9851/0");
         let point = Point {
             coord: Some(Coordinate {
                 lat: 12.355,
@@ -186,7 +190,6 @@ mod tests {
             }),
         };
         let result = set_point("test-collection", "test-id", point).await;
-        // println!("{:?}", point);
         match result {
             Ok(result) => {
                 assert!(result.status == 0);
